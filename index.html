@@ -344,7 +344,7 @@
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col" data-round="100" data-grid="500">
+<body class="min-h-screen flex flex-col" data-round="50" data-grid="500">
     <!-- 全屏彩带（JS 生成纸片） -->
     <div id="confetti" aria-hidden="true"></div>
 
@@ -359,8 +359,8 @@
             <h1 class="l-title fx-title font-extrabold tracking-tight" data-i18n="title">圣诞嘉年华 · 购物赢大奖</h1>
             <!-- 场次切换 -->
             <div class="l-tabs inline-flex gap-3" role="tablist" aria-label="选择场次">
-                <button type="button" class="round-tab" data-round="50" role="tab"><span data-i18n="tab50">18号开奖</span></button>
-                <button type="button" class="round-tab active" data-round="100" role="tab"><span data-i18n="tab100">19号开奖</span></button>
+                <button type="button" class="round-tab active" data-round="50" role="tab"><span data-i18n="tab50">18号开奖</span></button>
+                <button type="button" class="round-tab" data-round="100" role="tab"><span data-i18n="tab100">19号开奖</span></button>
                 <button type="button" class="round-tab" data-round="200" role="tab"><span data-i18n="tab200">20号开奖</span></button>
             </div>
         </div>
@@ -405,7 +405,7 @@
                 <div class="fx-prize">
                     <i class="fa fa-trophy prize-icon" aria-hidden="true"></i>
                     <span class="prize-label" data-i18n="prizeLabel">今日大奖：</span>
-                    <span class="prize-value" data-i18n="prizeValue">手机</span>
+                    <span class="prize-value" data-i18n="prizeValue">冰箱、电视、空调、音响、电风扇</span>
                 </div>
                 <div class="l-legend-items fx-legend-items flex items-center gap-4">
                     <span class="flex items-center gap-1"><span class="swatch swatch-available rounded"></span> <span data-i18n="legendAvail">可选</span></span>
@@ -474,7 +474,7 @@
             },
 
             // 打开 / 刷新页面时固定进入的场次
-            DEFAULT_ROUND: '100'
+            DEFAULT_ROUND: '50'
         };
         // ============== 配置区结束 ==============
 
@@ -485,7 +485,7 @@
         });
 
         // 当前场次（soldSlots / selectedSlots 指向当前场次的集合）
-        let currentRound = '100';
+        let currentRound = '50';
         let soldSlots = roundState[currentRound].sold;
         let selectedSlots = roundState[currentRound].selected;
 
@@ -547,7 +547,8 @@
                 statRemain: '剩余名额',
                 progress: '本轮进度：',
                 prizeLabel: '今日大奖：',
-                prizeValue: '手机',
+                // 今日大奖：按专场分别显示（50 = 18号，100 = 19号，200 = 20号）
+                prizeValue: { 50: '冰箱、电视、空调、音响、电风扇', 100: '电动摩托车、冰箱、电视、空调、音响、电风扇', 200: '电动摩托车、冰箱、电视、空调、音响、电风扇' },
                 legendAvail: '可选',
                 legendLocked: '已锁定',
                 selectAll: '全选',
@@ -577,7 +578,7 @@
                 statRemain: 'Remaining',
                 progress: 'Progress: ',
                 prizeLabel: "Today's Grand Prize: ",
-                prizeValue: 'Smartphone',
+                prizeValue: { 50: 'Refrigerator, TV, Air Conditioner, Speaker, Electric Fan', 100: 'Electric Motorcycle, Refrigerator, TV, Air Conditioner, Speaker, Electric Fan', 200: 'Electric Motorcycle, Refrigerator, TV, Air Conditioner, Speaker, Electric Fan' },
                 legendAvail: 'Available',
                 legendLocked: 'Locked',
                 selectAll: 'Select All',
@@ -608,7 +609,8 @@
 
         // 默认文案
         function T(key) {
-            const s = (TEXTS[lang][key] != null ? TEXTS[lang][key] : TEXTS.zh[key]) || '';
+            let s = (TEXTS[lang][key] != null ? TEXTS[lang][key] : TEXTS.zh[key]) || '';
+            if (typeof s === 'object') s = s[currentRound] || ''; // 按专场区分的文字
             return s.split('{price}').join(String(CONFIG.ROUNDS[currentRound].price));
         }
         const overrideKey = (key) => `${key}|${currentRound}|${lang}`;
@@ -998,7 +1000,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             initGrid();
             Object.keys(CONFIG.ROUNDS).forEach(loadData);
-            // 每次打开 / 刷新都进入 19号开奖
+            // 每次打开 / 刷新都进入 18号开奖
             try { localStorage.removeItem('christmas500_current_round'); } catch (e) {} // 清掉旧版本记住的场次
             switchRound(CONFIG.DEFAULT_ROUND);
         });
